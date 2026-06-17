@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAD to BRL Converter</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111111; 
+            color: #ffffff;
+        }
+        
+        
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        
+        .tr-even {
+            background-color: #1a1a1a;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center pt-12 px-4">
+
+    
+    <div class="w-full max-w-4xl bg-[#111111] p-4 md:p-8">
+        
+        
+        <h1 class="text-2xl md:text-3xl font-medium mb-8">MAD to BRL Converter</h1>
+
+        
+        <table class="w-full text-left text-sm mb-6 border-collapse">
+            <thead>
+                <tr class="border-b border-zinc-700">
+                    <th class="pb-3 font-bold text-zinc-100 w-1/4">From MAD</th>
+                    <th class="pb-3 font-bold text-zinc-100 w-1/4">Result BRL</th>
+                    <th class="pb-3 font-bold text-zinc-100 w-1/4">From BRL</th>
+                    <th class="pb-3 font-bold text-zinc-100 w-1/4">Result MAD</th>
+                </tr>
+            </thead>
+            <tbody id="table-body">
+                
+            </tbody>
+        </table>
+
+        
+        <hr class="border-zinc-800 mb-6">
+
+        
+        <div class="text-center mb-6">
+            <p class="text-zinc-300 text-sm mb-2 font-medium">Exchange Rate</p>
+            <p class="font-mono text-sm tracking-widest text-zinc-100">1 MAD = 0.55 BRL</p>
+        </div>
+
+        <hr class="border-zinc-800 mb-8">
+
+        
+        <div class="flex flex-col md:flex-row items-center justify-start gap-12">
+            
+            <div class="flex items-center gap-4">
+                <label for="madInput" class="text-zinc-100 font-bold text-sm whitespace-nowrap">MAD Amount</label>
+                <input id="madInput" type="number" step="any" value="1"
+                    class="bg-[#181818] text-white rounded-md px-4 py-3 w-full md:w-64 outline-none focus:ring-1 focus:ring-zinc-600 font-medium transition-all">
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <label for="brlInput" class="text-zinc-100 font-bold text-sm whitespace-nowrap">BRL Amount</label>
+                <input id="brlInput" type="number" step="any" value="0.5500"
+                    class="bg-[#181818] text-white rounded-md px-4 py-3 w-full md:w-64 outline-none focus:ring-1 focus:ring-zinc-600 font-medium transition-all">
+            </div>
+            
+        </div>
+    </div>
+
+    <script>
+        
+        const rate = 0.55; 
+        const inverseRate = 1 / rate;
+        const baseValues = [1, 5, 10, 20, 50, 100, 200, 500, 1000];
+
+        
+        const formatNumber = (num) => num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const formatBase = (num) => num.toLocaleString('pt-BR');
+
+        
+        const tbody = document.getElementById('table-body');
+
+        baseValues.forEach((val, index) => {
+            const resultBRL = val * rate;
+            const resultMAD = val * inverseRate;
+
+            const tr = document.createElement('tr');
+            
+            
+            if (index % 2 !== 0) {
+                tr.className = 'tr-even';
+            }
+
+            
+            tr.innerHTML = `
+                <td class="py-3 px-2 font-bold">${formatBase(val)} MAD</td>
+                <td class="py-3 px-2 text-zinc-300">${formatNumber(resultBRL)} BRL</td>
+                <td class="py-3 px-2 font-bold">${formatBase(val)} BRL</td>
+                <td class="py-3 px-2 text-zinc-300">${formatNumber(resultMAD)} MAD</td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        
+        const madInput = document.getElementById('madInput');
+        const brlInput = document.getElementById('brlInput');
+
+        // Ao digitar no campo MAD -> Atualiza BRL
+        madInput.addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            if (!isNaN(val)) {
+            
+                brlInput.value = (val * rate).toFixed(4);
+            } else {
+                brlInput.value = '';
+            }
+        });
+
+        // Ao digitar no campo BRL -> Atualiza MAD
+        brlInput.addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            if (!isNaN(val)) {
+                // Utilizando 4 casas decimais para o input livre
+                madInput.value = (val * inverseRate).toFixed(4);
+            } else {
+                madInput.value = '';
+            }
+        });
+    </script>
+</body>
+</html>
